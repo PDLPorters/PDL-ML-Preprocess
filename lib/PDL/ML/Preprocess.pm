@@ -232,6 +232,137 @@ sample axis is C<dim(-1)>.
 See C<examples/quickstart.pl> in the distribution for a runnable version of this
 tutorial.
 
+=head1 FUNCTIONS
+
+Nothing is exported by default. C<$X> has the dimensions (features, samples).
+
+=head2 train_test_split
+
+=for ref
+
+Split samples at random into a training and a test set.
+
+=for usage
+
+    my ($X_train, $X_test) = train_test_split($X);
+    my ($X_train, $X_test, $y_train, $y_test) =
+        train_test_split($X, $y, test_size => 0.2, seed => 42);
+
+The samples are along the last dimension of C<$X> and C<$y>. C<test_size> is the
+fraction for the test set, 0.2 by default, rounded down but at least one sample.
+C<< shuffle => 0 >> takes the last samples in place of random ones. With C<seed>
+the split is the same every time. The seed is set with C<srand>, so it affects
+other users of C<rand> in the program. To give options without C<$y>, pass
+C<undef> for it.
+
+=head2 standard_scale
+
+=for ref
+
+Scale each feature to mean 0 and standard deviation 1.
+
+=for usage
+
+    my ($scaled, $mean, $std) = standard_scale($X_train);
+    my $test_scaled = standard_scale($X_test, mean => $mean, std => $std);
+
+Returns only the scaled ndarray in scalar context. A standard deviation of at
+most C<eps>, 1e-8 by default, is replaced by 1. It is the population standard
+deviation, which divides by the number of samples.
+
+=head2 minmax_scale
+
+=for ref
+
+Scale each feature to the range from 0 to 1.
+
+=for usage
+
+    my ($scaled, $min, $max) = minmax_scale($X_train);
+    my $test_scaled = minmax_scale($X_test, min => $min, max => $max);
+
+Returns only the scaled ndarray in scalar context. A feature that is always the
+same becomes 0.
+
+=head2 l2_normalize
+
+=for ref
+
+Scale each vector to length 1.
+
+=for usage
+
+    my $unit = l2_normalize($X, eps => 1e-12);
+
+The vectors are along the first dimension. One shorter than C<eps>, 1e-12 by
+default, is left as it is.
+
+=head2 one_hot_encode
+
+=for ref
+
+Turn class numbers into vectors with a single 1.
+
+=for usage
+
+    my $vectors = one_hot_encode($labels, $num_classes);
+
+The labels are whole numbers from 0. Returns a C<float> ndarray of dimensions
+(C<$num_classes>, samples). C<$num_classes> is found from the labels if it is not
+given. Dies if a label is out of range.
+
+=head2 t_standardize
+
+=for ref
+
+Make a PDL::Transform that does what standard_scale does.
+
+=for usage
+
+    my $t = t_standardize($X_train);
+    my $t = t_standardize(mean => $mean, std => $std);
+    my $test_scaled = $t->apply($X_test);
+
+Takes the options of L</standard_scale>. The transform can be inverted.
+
+=head2 t_minmax
+
+=for ref
+
+Make a PDL::Transform that does what minmax_scale does.
+
+=for usage
+
+    my $t = t_minmax($X_train);
+    my $t = t_minmax(min => $min, max => $max);
+    my $test_scaled = $t->apply($X_test);
+
+The transform can be inverted.
+
+=head2 t_l2norm
+
+=for ref
+
+Make a PDL::Transform that does what l2_normalize does.
+
+=for usage
+
+    my $unit = t_l2norm(eps => 1e-12)->apply($X);
+
+The transform cannot be inverted.
+
+=head2 t_onehot
+
+=for ref
+
+Make a PDL::Transform that does what one_hot_encode does.
+
+=for usage
+
+    my $vectors = t_onehot($num_classes)->apply($labels);
+
+The transform cannot be inverted.
+
 =head1 TYPES
 
 Operates on real numeric PDL ndarrays (promoted to floating-point C<float> or

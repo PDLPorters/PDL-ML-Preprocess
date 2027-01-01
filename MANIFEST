@@ -10,3 +10,4 @@ t/01-preprocess.t
 t/02-tutorial-disconfirmation.t
 lib/PDL/Demos/ML_Preprocess.pm
 t/02-transforms.t
+t/pdldoc.t
